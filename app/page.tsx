@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { SiteNav, TextRoll, Magnetic } from "./components/site-nav";
 
 const IMG = "https://raw.githubusercontent.com/Rizzu01/New-portfolio/main/assets/images";
 
@@ -26,21 +27,6 @@ function Reveal({ children, delay = 0, className = "" }: { children: React.React
   return <motion.div className={className} initial={{ opacity: 0, y: 48 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.85, delay, ease: [0.16, 1, 0.3, 1] }}>{children}</motion.div>;
 }
 
-function TextRoll({ children }: { children: React.ReactNode }) {
-  return <span className="text-roll"><span>{children}</span><span aria-hidden="true">{children}</span></span>;
-}
-
-function Magnetic({ children, className = "", href = "#" }: { children: React.ReactNode; className?: string; href?: string }) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const x = useMotionValue(0), y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 420, damping: 24 }), sy = useSpring(y, { stiffness: 420, damping: 24 });
-  const move = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const r = ref.current?.getBoundingClientRect(); if (!r) return;
-    x.set((e.clientX - (r.left + r.width / 2)) * 0.2); y.set((e.clientY - (r.top + r.height / 2)) * 0.2);
-  };
-  return <motion.a ref={ref} href={href} className={className} style={{ x: sx, y: sy }} onMouseMove={move} onMouseLeave={() => { x.set(0); y.set(0); }}>{children}</motion.a>;
-}
-
 function TiltCard({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const rx = useMotionValue(0), ry = useMotionValue(0);
@@ -57,7 +43,6 @@ function WordReveal({ text }: { text: string }) {
 }
 
 export default function Home() {
-  const [menu, setMenu] = useState(false);
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
   const [cursorLabel, setCursorLabel] = useState("");
   const { scrollYProgress, scrollY } = useScroll();
@@ -76,12 +61,7 @@ export default function Home() {
       {cursorLabel && <motion.div className="cursor-label" animate={{ x: cursor.x + 16, y: cursor.y + 16 }}>{cursorLabel}</motion.div>}
       <div className="ambient-grid" /><div className="noise" /><div className="orb orb-a" /><div className="orb orb-b" />
 
-      <header className="nav">
-        <a href="#top" className="logo">R<span>.</span></a>
-        <nav className={menu ? "nav-links open" : "nav-links"}>{[["Work", "#work"], ["About", "#about"], ["Services", "#services"], ["Contact", "#contact"]].map(([label, href]) => <a key={href} href={href} onClick={() => setMenu(false)}><TextRoll>{label}</TextRoll></a>)}</nav>
-        <Magnetic className="availability" href="#contact">Available</Magnetic>
-        <button className="menu-btn" onClick={() => setMenu(!menu)} aria-label="Toggle menu" aria-expanded={menu}>{menu ? <X size={22} /> : <Menu size={22} />}</button>
-      </header>
+      <SiteNav />
 
       <section className="hero" id="top">
         <motion.div className="hero-copy" style={{ y: heroY }}>
